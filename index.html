@@ -746,7 +746,9 @@ function renderRecord(){const t=totals(),g=prog.reg||{};
   if(cg)cg.addEventListener('click',async()=>{const m=document.getElementById('certmsg');cg.disabled=true;m.textContent='Sending your results…';
     await flush();if((prog.outbox||[]).length){m.textContent='This device is offline. Connect to the internet and try again.';cg.disabled=false;return;}
     m.textContent='Checking your work and preparing the certificate (up to a minute)…';
-    try{const r=await api({type:'certificate'});prog.cert=r;saveProg();renderRecord();}
+    try{const rows=Object.keys(prog.done).map(id=>{const p=P.find(x=>x.id===id),d=prog.done[id];return p?{program:p.no,title:p.title,lab:p.lab,score:d.score,total:d.total,firstTry:'',taskAnswer:d.taskAns,reflection:d.reflection}:null;}).filter(Boolean);
+      const sy=await api({type:'sync',rows,quiz:prog.quiz?prog.quiz.ans.join(','):''});if(!sy||!sy.ok)throw new Error('sync');
+      const r=await api({type:'certificate'});prog.cert=r;saveProg();renderRecord();}
     catch(e){m.textContent='Could not reach the grading sheet. Try again in a minute.';cg.disabled=false;}});
   const rb=document.getElementById('restart');let armed=false;rb.addEventListener('click',()=>{if(!armed){armed=true;rb.textContent='Click again to erase progress on this device (your submitted work stays with the instructor)';rb.classList.add('danger');return;}
     prog={done:{},dev:prog.dev,reg:prog.reg};saveProg();for(const k in quizState)delete quizState[k];quizPick=null;go('p0');});
